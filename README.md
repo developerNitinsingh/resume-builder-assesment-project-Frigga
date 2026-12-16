@@ -113,9 +113,11 @@ PORT=5000
 MONGODB_URI=mongodb://127.0.0.1:27017/resume-builder
 JWT_SECRET=replace-with-a-long-random-secret
 JWT_EXPIRES_IN=7d
+CLIENT_URL=http://localhost:5173
 ```
 
 Use your MongoDB Atlas connection URI for `MONGODB_URI` if you are not running MongoDB locally. Keep `.env` private and do not commit it.
+For deployment, set `CLIENT_URL` to the deployed frontend's origin.
 
 Start the Express server:
 
@@ -132,10 +134,23 @@ Open a new terminal window:
 ```sh
 cd client
 npm install
+```
+
+Copy `.env.example` to `.env` (`Copy-Item .env.example .env` in PowerShell, or `cp .env.example .env` on macOS/Linux) if you want to configure the API URL explicitly. The local default is:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+Then start Vite:
+
+```sh
 npm run dev
 ```
 
 The React client will run at `http://localhost:5173` and connect to the API at `http://localhost:5000/api`. Keep both development servers running while using the app.
+
+For a deployed frontend, set `VITE_API_URL` to the backend URL ending in `/api` (for example, `https://your-api.onrender.com/api`) before building the client. The client pings the public `/api/health` endpoint on startup; if it takes longer than three seconds, it shows a cold-start banner until the request completes. API requests allow up to 65 seconds for free-tier wake-up.
 
 ---
 

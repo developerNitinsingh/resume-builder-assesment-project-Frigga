@@ -343,7 +343,7 @@ export default function ResumeEditor() {
       </div>
 
       <main className="resume-editor-layout mx-auto grid max-w-[1600px] gap-0 xl:min-h-[calc(100vh-73px)] xl:grid-cols-[minmax(400px,0.9fr)_minmax(0,1.1fr)]">
-        <section className="editor-panel no-print border-r border-slate-200 bg-white xl:max-h-[calc(100vh-73px)] xl:overflow-y-auto">
+        <section className="editor-panel no-print min-w-0 border-r border-slate-200 bg-white xl:max-h-[calc(100vh-73px)] xl:overflow-y-auto">
           <div className="sticky top-0 z-10 border-b border-slate-200 bg-white/95 px-5 py-4 backdrop-blur sm:px-7">
             <Link
               className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-indigo-700"
