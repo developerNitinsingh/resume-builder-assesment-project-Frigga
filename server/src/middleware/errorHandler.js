@@ -5,9 +5,11 @@ const errorHandler = (err, req, res, next) => {
     return next(err);
   }
 
-  const statusCode = err.statusCode || 500;
-  const message =
-    statusCode === 500 ? "Internal server error" : err.message;
+  const isMongooseInputError =
+    err.name === "ValidationError" || err.name === "CastError";
+  const statusCode =
+    err.statusCode || (isMongooseInputError ? 400 : err.status) || 500;
+  const message = statusCode >= 500 ? "Internal server error" : err.message;
 
   return res.status(statusCode).json({ message });
 };

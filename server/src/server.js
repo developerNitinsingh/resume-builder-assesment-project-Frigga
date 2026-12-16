@@ -1,16 +1,40 @@
 import "dotenv/config";
 import cors from "cors";
 import express from "express";
+import mongoose from "mongoose";
 import connectDB from "./config/db.js";
 import errorHandler from "./middleware/errorHandler.js";
 import authRoutes from "./routes/authRoutes.js";
+import resumeRoutes from "./routes/resumeRoutes.js";
 
 const app = express();
 const port = process.env.PORT || 5000;
 
+const startHttpServer = () =>
+  new Promise((resolve, reject) => {
+    const server = app.listen(port);
+    const handleStartupError = (error) => {
+      server.removeListener("listening", handleListening);
+      reject(error);
+    };
+    const handleListening = () => {
+      server.removeListener("error", handleStartupError);
+      server.on("error", (error) => {
+        console.error("HTTP server error:", error.message);
+        process.exitCode = 1;
+        server.close();
+      });
+      resolve(server);
+    };
+
+    server.once("error", handleStartupError);
+    server.once("listening", handleListening);
+  });
+
 app.use(cors());
 app.use(express.json());
 app.use("/api/auth", authRoutes);
+app.use("/api/resumes", resumeRoutes);
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
 });
@@ -18,10 +42,14 @@ app.use(errorHandler);
 
 try {
   await connectDB();
-  app.listen(port, () => {
-    console.log(`Server listening on port ${port}`);
-  });
+  await startHttpServer();
+  console.log(`Server listening on port ${port}`);
 } catch (error) {
   console.error("Failed to start server:", error.message);
+  try {
+    await mongoose.disconnect();
+  } catch (disconnectError) {
+    console.error("Failed to close MongoDB connection:", disconnectError.message);
+  }
   process.exitCode = 1;
 }
